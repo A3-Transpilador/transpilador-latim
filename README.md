@@ -1,125 +1,150 @@
-# Transpilador Latim-Python
+<h1 align="center">Transpilador Latim</h1>
 
-Este projeto é um transpilador completo que converte programas escritos em uma linguagem de programação personalizada baseada em **Latim** para **Python**. O sistema realiza todas as etapas clássicas de compilação: análise léxica, sintática, semântica e geração de código.
+<p align="center">
+  Uma linguagem em latim que vira Python.
+</p>
 
-## Requisitos Mínimos Atendidos
+<p align="center">
+  <strong>Português</strong> · <a href="README.en.md">English</a> · <a href="Documentacao%20Transpilador%20Latim.pdf">Documentação (PDF)</a> · <a href="slide.pdf">Slides</a>
+</p>
 
-Conforme o enunciado, este projeto implementa:
-- **4+ Tipos de dados:** Inteiro (`numerus`), Decimal (`decimalis`), String (`textus`), Booleano (`veritas`), Nulo (`inanis`) e Lista (`collectio`).
-- **Estrutura de Controle:** `si ... aliter` (equivalente ao `if ... else`).
-- **Estruturas de Repetição:** `while` (`dum`), `for` (`pro ... usque`) e `do ... while` (`fac ... dum`).
-- **Precedência Matemática:** Gramática estruturada para respeitar a ordem das operações (+, -, *, /).
-- **Atribuições e Escopo:** Validação de tipos e verificação de variáveis declaradas.
-- **Entrada e Saída:** Comandos `lege` (input) e `scribe` (print).
-- **Números Decimais:** Suporte completo a tipos de ponto flutuante.
+<p align="center">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white">
+</p>
 
----
+Você escreve em latim, e o transpilador confere os tipos e gera um arquivo Python pronto para rodar.
 
-## Arquitetura do Sistema
+```text
+principium
+  numerus n.
+  pro (n = 1 usque 3) {
+    scribe(n * 2).
+  }
+finis
+```
 
-O transpilador foi desenvolvido em Python utilizando a biblioteca **Lark** para o processamento da gramática.
+Vira:
 
-1.  **Análise Léxica e Sintática (`src/grammar.lark`):** Define os tokens e a estrutura da gramática (LALR).
-2.  **Modelagem (`src/models.py`):** Define os nós da Árvore de Sintaxe Abstrata (AST).
-3.  **Transformação (`src/parser_service.py`):** Converte o parse tree do Lark para a nossa AST customizada.
-4.  **Análise Semântica (`src/semantic_service.py`):**
-    - Verifica se variáveis foram declaradas antes do uso.
-    - Valida compatibilidade de tipos em operações e atribuições.
-    - Garante que condições de loops e `if` sejam booleanas.
-5.  **Geração de Código (`src/generator_service.py`):**
-    - Traduz a AST para código Python 3.
-    - Implementa **Casting Automático** no `input()` baseado no tipo da variável.
-    - Garante a **Inclusividade** no loop `pro` (até o limite final).
-    - Formata a saída de decimais para evitar ruído matemático.
-    - Otimiza a interface de prompt (texto do `scribe` na mesma linha do `lege`).
+```python
+for n in range(1, (3) + 1):
+    print((lambda x: round(x, 2) if isinstance(x, float) else x)((n * 2)))
+```
 
----
+Trabalho em grupo da disciplina de Teoria da Computação e Compiladores, na UNIFACS.
 
-## Especificação da Linguagem (Latim)
+## Como funciona
 
-### Palavras Reservadas e Tipos
-| Latim | Python | Descrição |
-| :--- | :--- | :--- |
-| `numerus` | `int` | Inteiro |
-| `decimalis` | `float` | Decimal |
-| `textus` | `str` | String |
-| `veritas` | `bool` | Booleano (`verum` / `falsum`) |
-| `inanis` | `NoneType` | Nulo (`nihil`) |
-| `collectio` | `list` | Lista |
+```mermaid
+flowchart LR
+    S["Código .latim"] --> P["Análise sintática<br/>Lark, LALR"]
+    P --> T["Árvore sintática"]
+    T --> V["Análise semântica"]
+    V -->|tudo certo| G["Geração de código"]
+    V -->|erro| E["Para e explica"]
+    G --> Y["saida.py"]
+```
 
-### Comandos e Estruturas
-| Latim | Exemplo |
-| :--- | :--- |
-| **Início/Fim** | `principium` ... `finis` |
-| **Saída** | `scribe("Olá").` |
-| **Entrada** | `lege(nome).` |
-| **Condicional** | `si (x > 0) { ... } aliter { ... }` |
-| **Loop For** | `pro (i = 1 usque 10) { ... }` |
-| **Loop While** | `dum (condicao) { ... }` |
-| **Loop Do-While** | `fac { ... } dum (condicao).` |
+| Etapa | Arquivo |
+|---|---|
+| Gramática | [`src/grammar.lark`](src/grammar.lark) |
+| Árvore sintática | [`src/models.py`](src/models.py), [`src/parser_service.py`](src/parser_service.py) |
+| Regras semânticas | [`src/semantic_service.py`](src/semantic_service.py) |
+| Geração de Python | [`src/generator_service.py`](src/generator_service.py) |
 
----
+## A linguagem
 
-## Instalação e Uso
+Todo programa fica entre `principium` e `finis`, e cada comando simples termina com ponto. Comentários começam com `//`.
 
-### 1. Preparar o Ambiente
-Recomendamos o uso de um ambiente virtual:
+| Tipo | Python |
+|---|---|
+| `numerus` | `int` |
+| `decimalis` | `float` |
+| `textus` | `str` |
+| `veritas` | `bool` (`verum`, `falsum`) |
+| `inanis` | `None` (`nihil`) |
+| `collectio` | `list` |
+
+| Comando | Exemplo |
+|---|---|
+| Declarar | `numerus a, b.` |
+| Atribuir | `a = 5 + 2 * 3.` |
+| Ler e escrever | `lege(a).` · `scribe(a).` |
+| Condição | `si (a > 0) { ... } aliter { ... }` |
+| Repetir por contagem | `pro (i = 1 usque 10) { ... }` |
+| Repetir enquanto | `dum (a > 0) { ... }` |
+| Executar e repetir | `fac { ... } dum (a > 0).` |
+
+## Decisões que podiam ter sido outras
+
+<details>
+<summary><strong>O erro aparece antes de rodar</strong></summary>
+<br>
+
+Python só reclamaria de somar texto com número quando a linha executasse. Aqui, variável sem declaração e tipo trocado param na compilação:
+
+```text
+[ERRO DE COMPILAÇÃO] Erro Semântico: Tipo inválido para 'idade'. Declarada como 'numerus', mas recebeu uma expressão do tipo 'textus'.
+```
+
+</details>
+
+<details>
+<summary><strong>Inteiro cabe em decimal, mas não o contrário</strong></summary>
+<br>
+
+Um `decimalis` aceita um `numerus`. Toda divisão resulta em `decimalis`, então guardar o resultado em um `numerus` é erro de tipo, e não um arredondamento escondido.
+
+</details>
+
+<details>
+<summary><strong>O `pro` inclui o último número</strong></summary>
+<br>
+
+`pro (i = 1 usque 3)` passa por 1, 2 e 3. O `range` do Python pararia no 2, então o gerador soma um ao limite.
+
+</details>
+
+## Como rodar
+
+Você precisa de Python 3.
+
 ```bash
-# Criar e ativar o ambiente virtual
+git clone https://github.com/A3-Transpilador/transpilador-latim.git
+cd transpilador-latim
 python3 -m venv venv
 source venv/bin/activate
-
-# Instalar dependências
 pip install -r requirements.txt
 ```
 
-> **Nota para Linux (Ubuntu/Debian ou WSL)**: A interface gráfica (IDE) utiliza a biblioteca `Tkinter`. Se você receber um erro de módulo não encontrado, instale-a via gerenciador de pacotes:
-> ```bash
-> sudo apt-get update && sudo apt-get install -y python3-tk
-> ```
+Pelo terminal:
 
-### 2. Forma 1: Executar via Interface Gráfica (IDE Desktop)
-A forma mais fácil e interativa de digitar, compilar e rodar programas em Latim é usando a nossa IDE nativa:
-```bash
-python3 gui.py
-```
-Isso abrirá uma janela com editor de código (modo escuro, números de linha, realce de sintaxe básico), console integrado e visualizador do código Python gerado em tempo real. Entradas (`lege`) são solicitadas através de caixas de diálogo interativas modernas.
-
-### 3. Forma 2: Executar via Linha de Comando (CLI)
-Você também pode compilar e executar o código diretamente pelo terminal clássico de comandos:
-
-#### Passo A: Compilar o arquivo `.latim`
 ```bash
 python3 main.py programa.latim
-```
-Isso gerará o arquivo traduzido `saida.py`.
-
-#### Passo B: Executar o programa gerado
-```bash
 python3 saida.py
 ```
 
----
+Ou pela interface gráfica, com editor, console e o Python gerado:
 
-## Bateria de Testes
-
-O projeto inclui diversos testes para validar os requisitos:
-- `programa.latim`: Demonstração geral das funcionalidades.
-- `teste_math.latim`: Valida precedência de operadores.
-- `teste_loops.latim`: Valida todas as estruturas de repetição.
-- `teste_io.latim`: Valida entrada/saída com casting de tipos.
-
-Para rodar os testes automatizados do Parser:
 ```bash
-pytest tests/test_parser.py
+python3 gui.py
 ```
 
----
+A interface usa o Tkinter. Se ele faltar no Ubuntu, Debian ou WSL, instale com `sudo apt-get install python3-tk`.
 
-## Desenvolvedores
-*   Gabriel Almeida Passos Souza - 12723112569
-*   Rafael Silva Rangel de Almeida - 1272412932
-*   Vitor Pio Vieira - 12725238440 
+Os arquivos `teste_*.latim` são exemplos prontos. O `teste_erro.latim` e o `erro_semantico.latim` falham de propósito. Para os testes do parser:
 
----
-*Projeto desenvolvido para a disciplina de Teoria da Computação e Compiladores.*
+```bash
+python3 -m pytest
+```
+
+## O que isso não resolve
+
+- Todo o código é convertido para minúsculas antes da análise, inclusive os textos: `scribe("Salve").` imprime `salve`.
+- Não há funções, `e`/`ou` nas condições, nem acesso a um item da lista.
+- Os testes automatizados cobrem o parser. A análise semântica e a geração são conferidas pelos exemplos.
+
+## Equipe
+
+- **Gabriel Almeida Passos Souza**
+- **Rafael Silva Rangel de Almeida** · [Portfólio](https://portifolio.rafaelrangelalmeida.com/#latim) · [GitHub](https://github.com/Rafael19722)
+- **Vitor Pio Vieira**
